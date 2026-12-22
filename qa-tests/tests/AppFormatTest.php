@@ -83,4 +83,20 @@ class AppFormatTest extends \PHPUnit\Framework\TestCase
 		$this->assertSame('9,1th', qa_format_number(9123, 0, true));
 		$this->assertSame('123mi', qa_format_number(123456789, 0, true));
 	}
+
+	/**
+	 * Test linking of plain URLs and escaping of unsafe URL schemes
+	 */
+	public function test__qa_url_to_html_link()
+	{
+		// plain http(s) and bare addresses are still linked
+		$this->assertSame('<a href="http://www.question2answer.org" rel="nofollow">http://www.question2answer.org</a>', qa_url_to_html_link('http://www.question2answer.org'));
+		$this->assertSame('<a href="http://www.question2answer.org" rel="nofollow" target="_blank">www.question2answer.org</a>', qa_url_to_html_link('www.question2answer.org', true));
+
+		// unsafe schemes are never linked, shown as plain escaped text
+		$this->assertSame('javascript:/*://*/alert(document.cookie)', qa_url_to_html_link('javascript:/*://*/alert(document.cookie)'));
+		$this->assertSame('JavaScript:alert(document.cookie)', qa_url_to_html_link('JavaScript:alert(document.cookie)'));
+		$this->assertSame("java\tscript:alert(document.cookie)", qa_url_to_html_link("java\tscript:alert(document.cookie)"));
+		$this->assertSame('data:text/html,&lt;img src=x.y onerror=alert(1)&gt;', qa_url_to_html_link('data:text/html,<img src=x.y onerror=alert(1)>'));
+	}
 }

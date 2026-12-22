@@ -1172,7 +1172,18 @@ function qa_url_to_html_link($url, $newwindow = false)
 {
 	if (qa_to_override(__FUNCTION__)) { $args=func_get_args(); return qa_call_override(__FUNCTION__, $args); }
 
-	if (is_numeric(strpos($url, '.'))) {
+	// only link bare addresses and http(s) URLs; any other scheme (e.g. "javascript:") is output
+	// as plain escaped text, like qa_sanitize_html() does for URLs in post content
+	$check = strtolower(ltrim($url, " \t\n\r\0\x0B"));
+
+	$scheme = '';
+	$colon = strpos($check, ':');
+	if (is_numeric($colon) && $colon < strcspn($check, '/?#')) {
+		// ignore control characters that browsers strip out of URLs, e.g. "java\tscript:"
+		$scheme = str_replace(array("\t", "\n", "\r", "\0", "\x0B"), '', substr($check, 0, $colon));
+	}
+
+	if (($scheme === '' || in_array($scheme, array('http', 'https'), true)) && is_numeric(strpos($url, '.'))) {
 		$linkurl = $url;
 		if (!is_numeric(strpos($linkurl, ':/')))
 			$linkurl = 'http://' . $linkurl;
